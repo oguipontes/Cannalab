@@ -1,0 +1,21 @@
+{
+  "name": "cannalab-aplicativo",
+  "productName": "Cannalab",
+  "version": "1.0.0",
+  "description": "Janela de aplicativo do Cannalab (Electron) para Linux e Windows",
+  "private": true,
+  "main": "main.cjs",
+  "author": {
+    "name": "Guilherme Pontes"
+  },
+  "license": "MIT",
+  "scripts": {
+    "start": "electron ."
+  },
+  "devDependencies": {
+    "electron": "^45.6.0",
+    "electron-builder": "^26.18.0"
+  },
+  "homepage": "https://github.com/oguipontes/Cannalab",
+  "desktopName": "cannalab.desktop"
+}

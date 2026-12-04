@@ -1,0 +1,120 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter';
+
+/*
+ * Tema do Cannalab: escuro, com verdes e cores pastéis.
+ * As cores são variáveis CSS — a cor de destaque, o tamanho da fonte e a
+ * densidade vêm das Configurações e são aplicadas em tempo real.
+ */
+:root {
+  --fundo: #101412;
+  --lateral: #141916;
+  --superficie: #181d1a;
+  --superficie-2: #1f2521;
+  --superficie-3: #272e29;
+  --linha: rgb(255 255 255 / 0.07);
+  --linha-forte: rgb(255 255 255 / 0.12);
+  --texto: #e9eeea;
+  --suave: #a3ada6;
+  --fraco: #6d7871;
+  --destaque: #9ed8b4;
+  --destaque-texto: #0f1a13;
+  --verde: #9ed8b4;
+  --azul: #b8d8f0;
+  --amarelo: #f6e3a1;
+  --pessego: #f8cfa9;
+  --lilas: #d7c4f0;
+  --rosa: #f2b8c6;
+  --vermelho: #f19c9c;
+  --fonte-base: 14px;
+  --espaco: 1;
+}
+
+@theme inline {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --color-fundo: var(--fundo);
+  --color-lateral: var(--lateral);
+  --color-superficie: var(--superficie);
+  --color-superficie-2: var(--superficie-2);
+  --color-superficie-3: var(--superficie-3);
+  --color-linha: var(--linha);
+  --color-linha-forte: var(--linha-forte);
+  --color-texto: var(--texto);
+  --color-suave: var(--suave);
+  --color-fraco: var(--fraco);
+  --color-destaque: var(--destaque);
+  --color-destaque-texto: var(--destaque-texto);
+  --color-verde: var(--verde);
+  --color-azul: var(--azul);
+  --color-amarelo: var(--amarelo);
+  --color-pessego: var(--pessego);
+  --color-lilas: var(--lilas);
+  --color-rosa: var(--rosa);
+  --color-vermelho: var(--vermelho);
+}
+
+html {
+  font-size: var(--fonte-base);
+  background: var(--fundo);
+  color: var(--texto);
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: 'cv11', 'ss01';
+}
+
+body {
+  margin: 0;
+  overflow: hidden;
+  user-select: none;
+}
+
+input, textarea, [contenteditable], .selecionavel, .react-pdf__Page__textContent {
+  user-select: text;
+}
+
+::selection { background: color-mix(in srgb, var(--destaque) 35%, transparent); }
+
+/* Barras de rolagem discretas, estilo macOS */
+* { scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / 0.14) transparent; }
+
+/* Foco visível só para teclado */
+:focus { outline: none; }
+:focus-visible { outline: 2px solid color-mix(in srgb, var(--destaque) 70%, transparent); outline-offset: 2px; border-radius: 8px; }
+
+/* Densidade compacta */
+.compacta { --espaco: 0.78; }
+
+/* Sem animações (preferência do usuário) */
+.sem-animacoes *, .sem-animacoes *::before, .sem-animacoes *::after {
+  animation-duration: 0s !important;
+  transition-duration: 0s !important;
+}
+
+@keyframes surgir { from { opacity: 0; transform: translateY(6px) scale(0.985); } to { opacity: 1; transform: none; } }
+@keyframes aparecer { from { opacity: 0; } to { opacity: 1; } }
+@keyframes deslizar { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: none; } }
+.anim-surgir { animation: surgir 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.anim-aparecer { animation: aparecer 0.18s ease-out both; }
+.anim-deslizar { animation: deslizar 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+
+/* Cartão padrão (vidro escuro) */
+.cartao {
+  background: var(--superficie);
+  border: 1px solid var(--linha);
+  border-radius: 16px;
+}
+
+.esqueleto {
+  background: linear-gradient(90deg, var(--superficie-2) 0%, var(--superficie-3) 50%, var(--superficie-2) 100%);
+  background-size: 200% 100%;
+  animation: brilho 1.4s infinite linear;
+  border-radius: 10px;
+}
+@keyframes brilho { to { background-position: -200% 0; } }
+
+/* Leitor de PDF */
+.react-pdf__Page { background: white; }
+.react-pdf__Page__textContent ::selection { background: rgb(120 200 160 / 0.35); }
+.destaque-pdf { mix-blend-mode: multiply; border-radius: 2px; }
+
+/* Recharts: sem contorno de foco nos gráficos */
+.recharts-wrapper *:focus { outline: none; }

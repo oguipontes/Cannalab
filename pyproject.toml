@@ -1,0 +1,54 @@
+# =============================================================================
+# pyproject.toml — projeto Python do Cannalab (o servidor do aplicativo).
+#
+# O app tem três partes:
+#   servidor/    Python + FastAPI: banco de dados, regras e API (este arquivo)
+#   interface/   React: as telas do app (package.json próprio)
+#   aplicativo/  Electron: a janela do app no Linux (package.json próprio)
+#
+# Instalação em modo desenvolvimento:  pip install -e ".[dev]"
+# =============================================================================
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cannalab"
+version = "1.0.0"
+description = "Aplicativo de apoio à iniciação científica: biblioteca com leitor de PDF, simulação de cultivo indoor, diário, sensores, painel e orçamento."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+authors = [{ name = "Guilherme Pontes" }]
+dependencies = [
+    "fastapi>=0.115",           # API web que a interface consome
+    "uvicorn>=0.30",            # servidor que roda a API
+    "python-multipart>=0.0.9",  # recebimento de arquivos (upload de PDF)
+    "pydantic>=2.5",            # validação dos dados que chegam pela API
+    "pypdf>=4.0",               # leitura de PDFs (nº de páginas, título, DOI)
+    "httpx>=0.27",              # consultas ao Crossref (preencher por DOI/título)
+    "numpy>=1.26",              # Monte Carlo do orçamento
+    "pyserial>=3.5",            # leitura dos sensores (Arduino/ESP) pela USB
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.4", "pyinstaller>=6.10"]  # pyinstaller: só para gerar o .deb
+
+[tool.setuptools.packages.find]
+where = ["servidor"]
+
+[tool.setuptools.package-data]
+cannalab = ["nucleo/esquema.sql", "sensores/firmware/*/*.ino"]
+
+[tool.pytest.ini_options]
+testpaths = ["servidor/testes"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+extend-exclude = ["interface", "aplicativo"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["B008"]  # FastAPI usa chamadas em valores padrão (File(...), Query(...)) de propósito

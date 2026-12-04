@@ -1,0 +1,33 @@
+# =============================================================================
+# .gitignore — o que o git não versiona.
+# =============================================================================
+
+# Dados de desenvolvimento (o app instalado guarda os seus em outra pasta)
+dados/*
+!dados/exemplo/
+
+# Ambientes e dependências (recriados com scripts/preparar.sh)
+.venv/
+node_modules/
+
+# Builds (recriados com instalacao/linux/gerar.sh ou pelo GitHub Actions)
+interface/dist/
+construcao/
+
+# Resultados dos testes da interface (Playwright)
+interface/e2e-resultados/
+interface/e2e-relatorio/
+
+# Arquivos gerados pelo Python e ferramentas
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Configurações locais
+.env
+.claude/
+.vscode/
+.idea/
+.DS_Store

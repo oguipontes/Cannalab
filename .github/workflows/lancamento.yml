@@ -1,0 +1,51 @@
+# Lançamento: ao enviar uma tag (ex.: git tag v1.0.0 && git push origin v1.0.0), gera o
+# .deb e o AppImage (Linux) e o instalador .exe (Windows) e publica numa página de
+# lançamento do GitHub. O app avisa os usuários quando sai uma versão nova.
+name: Lançamento
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  instaladores:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-22.04      # glibc 2.35: o binário roda em distribuições de 2022 para cá
+            alvo: --linux deb AppImage
+            arquivos: |
+              construcao/instaladores/*.deb
+              construcao/instaladores/*.AppImage
+          - os: windows-latest
+            alvo: --win nsis
+            arquivos: construcao/instaladores/*.exe
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Conferir versão da tag
+        shell: bash
+        run: |
+          VERSAO="$(python -c 'import tomllib;print(tomllib.load(open("pyproject.toml","rb"))["project"]["version"])')"
+          [ "v$VERSAO" = "$GITHUB_REF_NAME" ] || { echo "Tag $GITHUB_REF_NAME diferente da versão $VERSAO"; exit 1; }
+      - run: pip install -e ".[dev]"
+      - run: pytest -q
+      - run: npm ci && npm run build
+        working-directory: interface
+      - run: python instalacao/comum/gerar_servidor.py
+      - run: npm ci && npx electron-builder --config ../instalacao/comum/electron-builder.yml ${{ matrix.alvo }}
+        working-directory: aplicativo
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: ${{ matrix.arquivos }}
+          draft: true             # você revisa o texto e publica; só então o app avisa os usuários
+          generate_release_notes: false

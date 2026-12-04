@@ -1,0 +1,55 @@
+# Testes a cada push e pull request: servidor no Linux e no Windows, interface no Linux.
+name: Testes
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  servidor:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -e ".[dev]"
+      - run: ruff check servidor
+      - run: pytest -q
+
+  interface:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            interface/package-lock.json
+            aplicativo/package-lock.json
+      - run: python -m venv .venv && .venv/bin/pip install -q -e ".[dev]"
+      - run: npm ci
+        working-directory: interface
+      - run: npm ci
+        working-directory: aplicativo
+      - run: npx tsc -b && npx oxlint && npm run build
+        working-directory: interface
+      - run: xvfb-run -a npx playwright test
+        working-directory: interface
+        env:
+          ELECTRON_DISABLE_SANDBOX: "1"
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: relatorio-e2e
+          path: interface/e2e-relatorio

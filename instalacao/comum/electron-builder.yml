@@ -1,0 +1,56 @@
+# Configuração dos instaladores (electron-builder). Usada por instalacao/linux/gerar.sh,
+# instalacao/windows/gerar.ps1 e pelo GitHub Actions (.github/workflows/lancamento.yml).
+# Caminhos relativos à pasta aplicativo/ (de onde o electron-builder roda).
+appId: br.cannalab.app
+productName: Cannalab
+copyright: Copyright © 2026 Guilherme Pontes
+directories:
+  output: ../construcao/instaladores
+  buildResources: ../instalacao/comum
+files:
+  - main.cjs
+  - icone.png
+  - package.json
+# Fica fora do pacote do Electron, em resources/ (main.cjs procura lá)
+extraResources:
+  - from: ../construcao/servidor
+    to: servidor
+  - from: ../interface/dist
+    to: interface
+  - from: ../dados/exemplo
+    to: exemplo
+icon: icone.png
+artifactName: cannalab_${version}_${arch}.${ext}
+publish: null
+
+linux:
+  executableName: cannalab
+  syncDesktopName: true
+  category: Education
+  synopsis: Pesquisa e cultivo indoor
+  description: >-
+    Biblioteca de referências com leitor de PDF e IA local, simulação de espaços de cultivo,
+    inventário, diário, sensores Arduino/ESP, projeto e orçamento. Os dados ficam no seu computador.
+  maintainer: Guilherme Pontes <cannalab@localhost>
+  desktop:
+    entry:
+      Name: Cannalab
+      GenericName: Pesquisa e cultivo
+      Keywords: pesquisa;referências;pdf;cultivo;sensores;arduino;orçamento;
+  target: [deb, AppImage]
+deb:
+  depends: [libgtk-3-0 | libgtk-3-0t64, libnss3, libgbm1, libasound2 | libasound2t64, libxss1, libxtst6, xdg-utils]
+appImage:
+  artifactName: Cannalab_${version}_${arch}.${ext}
+
+win:
+  target: [nsis]
+  artifactName: Cannalab_${version}_instalador.${ext}
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  shortcutName: Cannalab
+  # %APPDATA%\Cannalab\dados (seus dados) NUNCA é apagado ao desinstalar
+  deleteAppDataOnUninstall: false
