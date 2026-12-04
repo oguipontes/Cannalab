@@ -129,7 +129,35 @@ function montarObjeto(o: Objeto, todos: Objeto[], cat: Catalogo, selecionado: bo
   return g
 }
 
-export function Vista3D({ L, C, H, objetos, cat, selecionados, aoSelecionar }: Props) {
+/** O computador desenha 3D (WebGL)? Sem placa de vídeo ou com driver ruim, não: aí a vista 3D some e o resto continua. */
+let suporte3D: boolean | null = null
+function tem3D() {
+  if (suporte3D == null) {
+    try {
+      const canvas = document.createElement('canvas')
+      const ctx = canvas.getContext('webgl2') ?? canvas.getContext('webgl')
+      suporte3D = !!ctx
+      ;(ctx as WebGLRenderingContext | null)?.getExtension('WEBGL_lose_context')?.loseContext()
+    } catch { suporte3D = false }
+  }
+  return suporte3D
+}
+
+function Sem3D() {
+  return (
+    <div className="flex h-full w-full flex-col items-center justify-center gap-2 rounded-xl bg-[radial-gradient(ellipse_at_top,#1b221d,#121613)] p-6 text-center">
+      <Box size={22} className="text-fraco" />
+      <p className="text-[0.88rem] font-medium">Vista 3D indisponível neste computador</p>
+      <p className="max-w-[300px] text-[0.8rem] text-fraco">O sistema não liberou a aceleração 3D (placa de vídeo ou driver). A planta 2D, a análise e os custos funcionam normalmente.</p>
+    </div>
+  )
+}
+
+export function Vista3D(props: Props) {
+  return tem3D() ? <Cena3D {...props} /> : <Sem3D />
+}
+
+function Cena3D({ L, C, H, objetos, cat, selecionados, aoSelecionar }: Props) {
   const caixa = useRef<HTMLDivElement>(null)
   const cena = useRef<Cena | null>(null)
   const selecionarRef = useRef(aoSelecionar)

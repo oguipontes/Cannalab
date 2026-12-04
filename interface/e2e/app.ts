@@ -12,22 +12,24 @@ const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '.
 // caminho dele (require('electron')). Pedir assim funciona numa máquina nova, como a do GitHub Actions.
 const ELECTRON = createRequire(path.join(RAIZ, 'aplicativo', 'package.json'))('electron') as unknown as string
 
-interface Cannalab { app: ElectronApplication; page: Page; dados: string; guia: boolean }
+interface Cannalab { app: ElectronApplication; page: Page; dados: string; guia: boolean; sem3D: boolean }
 
 export const test = base.extend<Cannalab>({
   // Banco vazio = o guia de primeiro uso abre. Por padrão os testes o pulam; test.use({ guia: true }) o mantém.
   guia: [false, { option: true }],
+  // Simula um computador sem aceleração 3D (como a máquina do GitHub Actions): test.use({ sem3D: true })
+  sem3D: [false, { option: true }],
   // eslint-disable-next-line no-empty-pattern
   dados: async ({}, usar) => {
     const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'cannalab-e2e-'))
     await usar(pasta)
     fs.rmSync(pasta, { recursive: true, force: true })
   },
-  app: async ({ dados }, usar) => {
+  app: async ({ dados, sem3D }, usar) => {
     if (!fs.existsSync(path.join(RAIZ, 'interface', 'dist', 'index.html'))) throw new Error('Rode "npm run build" na pasta interface antes.')
     const app = await electron.launch({
       executablePath: ELECTRON,
-      args: [path.join(RAIZ, 'aplicativo')],
+      args: [...(sem3D ? ['--disable-gpu', '--disable-software-rasterizer'] : []), path.join(RAIZ, 'aplicativo')],
       env: {
         ...process.env,
         CANNALAB_DADOS: path.join(dados, 'dados'),

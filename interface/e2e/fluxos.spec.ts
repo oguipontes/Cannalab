@@ -268,3 +268,21 @@ test('fechar a janela pelo X encerra o app de verdade (e guarda o backup)', asyn
   const pasta = path.join(dados, 'dados', 'backups')
   expect(fs.readdirSync(pasta).some((n) => n.startsWith('auto-'))).toBe(true)
 })
+
+test.describe('computador sem aceleração 3D', () => {
+  test.use({ sem3D: true })
+
+  test('Simulação funciona sem a vista 3D', async ({ page }) => {
+    const erros: string[] = []
+    page.on('pageerror', (e) => erros.push(e.message))
+    await criarEspaco(page, 'Sala sem 3D')
+    await expect(page.getByText('Vista 3D indisponível neste computador')).toBeVisible()
+    await page.getByPlaceholder('Buscar objeto…').fill('Vaso de tecido 20')
+    await page.getByRole('button', { name: /Vaso de tecido 20 L/ }).click()
+    await page.getByRole('button', { name: 'Custos' }).click()
+    await expect(page.getByText('Vaso de tecido 20 L').first()).toBeVisible()
+    await irPara(page, 'Inventário') // o menu continua funcionando
+    await expect(page.getByRole('heading', { name: 'Inventário', exact: true })).toBeVisible()
+    expect(erros).toEqual([])
+  })
+})

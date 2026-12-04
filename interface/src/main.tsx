@@ -3,6 +3,7 @@ import { StrictMode, Suspense, lazy } from 'react'
 import { createRoot } from 'react-dom/client'
 import { RouterProvider, createHashRouter } from 'react-router-dom'
 import { ProvedorAvisos } from './componentes/avisos'
+import { ErroPagina } from './componentes/ErroPagina'
 import { Layout } from './componentes/Layout'
 import { AplicarAparencia } from './lib/configuracoes'
 import './index.css'
@@ -30,7 +31,10 @@ const cliente = new QueryClient({
 const rotas = createHashRouter([
   {
     element: <Layout />,
-    children: [
+    errorElement: <ErroPagina />,
+    children: [{
+      errorElement: <ErroPagina />, // erro numa seção aparece dentro do Layout, com o menu
+      children: [
       { path: '/', element: <Inicio /> },
       { path: '/projeto', element: <Projeto /> },
       { path: '/biblioteca', element: <Biblioteca /> },
@@ -43,9 +47,10 @@ const rotas = createHashRouter([
       { path: '/painel', element: <Painel /> },
       { path: '/orcamento', element: <Orcamento /> },
       { path: '/configuracoes', element: <Configuracoes /> },
-    ],
+      ],
+    }],
   },
-  { path: '/leitor/:arquivoId', element: <Suspense fallback={null}><Leitor /></Suspense> },
+  { path: '/leitor/:arquivoId', element: <Suspense fallback={null}><Leitor /></Suspense>, errorElement: <ErroPagina /> },
 ])
 
 createRoot(document.getElementById('root')!).render(

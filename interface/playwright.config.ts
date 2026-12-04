@@ -11,7 +11,7 @@ export default defineConfig({
   expect: { timeout: 10_000 },
   fullyParallel: false,
   workers: 1, // cada teste abre um app inteiro: um de cada vez
-  retries: 0,
+  retries: process.env.CI ? 1 : 0, // no GitHub (máquina mais lenta), uma segunda chance contra lentidão ocasional
   reporter: [['list'], ['html', { open: 'never', outputFolder: 'e2e-relatorio' }]],
   outputDir: 'e2e-resultados',
   use: { trace: 'retain-on-failure', screenshot: 'only-on-failure' },
