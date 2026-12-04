@@ -15,7 +15,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "cannalab"
-version = "1.0.0"
+version = "1.0.1"
 description = "Aplicativo de apoio à iniciação científica: biblioteca com leitor de PDF, simulação de cultivo indoor, diário, sensores, painel e orçamento."
 readme = "README.md"
 requires-python = ">=3.11"

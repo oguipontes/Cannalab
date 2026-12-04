@@ -1,7 +1,7 @@
 {
   "name": "cannalab-aplicativo",
   "productName": "Cannalab",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Janela de aplicativo do Cannalab (Electron) para Linux e Windows",
   "private": true,
   "main": "main.cjs",

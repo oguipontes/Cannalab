@@ -19,4 +19,4 @@ Organização por setor:
 - ``servidor.py``  liga o servidor (chamado pela janela do aplicativo)
 """
 
-__version__ = "1.0.0"
+__version__ = "1.0.1"
