@@ -4,10 +4,13 @@ import { type ElectronApplication, type Page, test as base, _electron as electro
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
+import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
-const ELECTRON = path.join(RAIZ, 'aplicativo', 'node_modules', 'electron', 'dist', process.platform === 'win32' ? 'electron.exe' : 'electron')
+// Desde o Electron 45 o programa não vem no "npm ci": é baixado na primeira vez que alguém pede o
+// caminho dele (require('electron')). Pedir assim funciona numa máquina nova, como a do GitHub Actions.
+const ELECTRON = createRequire(path.join(RAIZ, 'aplicativo', 'package.json'))('electron') as unknown as string
 
 interface Cannalab { app: ElectronApplication; page: Page; dados: string; guia: boolean }
 
